@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import '../interfaces/i_ad_config_provider.dart';
 import '../interfaces/i_ad_status_provider.dart';
 import 'rewarded_monetization_service.dart';
+import 'ad_version_rules.dart';
 import 'monetix_request_coordinator.dart';
 
 /// Reasons why an ad is either allowed or blocked from being displayed.
@@ -75,9 +76,24 @@ class MonetizationGate extends ChangeNotifier {
     });
   }
 
+  /// Version rules for the running build. Cheap to compute, so it is derived
+  /// on demand instead of cached (the host may update config at runtime).
+  AdVersionRules get versionRules => AdVersionRules(
+        disabledBuilds: _configProvider.adsDisabledBuilds,
+        minBuild: _configProvider.adsMinBuild,
+        maxBuild: _configProvider.adsMaxBuild,
+      );
+
+  /// True when this build must not request non-rewarded ads.
+  bool get isBlockedByBuild =>
+      versionRules.blocks(_configProvider.appBuildNumber);
+
   /// Evaluates standard banner ad visibility.
   AdDecision evaluateBanner() {
     if (!_configProvider.adsEnabled) {
+      return const AdDecision(allowed: false, reason: AdVisibilityReason.remoteDisabled);
+    }
+    if (isBlockedByBuild) {
       return const AdDecision(allowed: false, reason: AdVisibilityReason.remoteDisabled);
     }
     if (_statusProvider.isPremium) {
@@ -100,6 +116,10 @@ class MonetizationGate extends ChangeNotifier {
   }
 
   /// Evaluates rewarded ad visibility/loading policy.
+  ///
+  /// Deliberately ignores [versionRules]: a rewarded ad is requested by an
+  /// explicit user tap, so it is both policy-safe and the only way a user on a
+  /// blocked build can silence ads.
   AdDecision evaluateRewarded() {
     if (!_configProvider.adsEnabled || !_configProvider.enableRewardedBreak) {
       return const AdDecision(allowed: false, reason: AdVisibilityReason.remoteDisabled);

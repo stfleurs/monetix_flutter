@@ -9,6 +9,21 @@ abstract class IAdConfigProvider extends Listenable {
   /// Global toggle to enable/disable ads.
   bool get adsEnabled;
 
+  /// Builds that must never request an ad (the `+N` in `1.4.9+71`).
+  /// Empty = no rule. Version rules never block rewarded ads: those are
+  /// user-initiated, so they stay available as the ad-free escape hatch.
+  Set<int> get adsDisabledBuilds => const {};
+
+  /// Inclusive lower bound of the ad-serving build range. 0 = unbounded.
+  int get adsMinBuild => 0;
+
+  /// Inclusive upper bound of the ad-serving build range. 0 = unbounded.
+  int get adsMaxBuild => 0;
+
+  /// The running build number, used against [adsDisabledBuilds],
+  /// [adsMinBuild] and [adsMaxBuild]. 0 = unknown, which never matches.
+  int get appBuildNumber => 0;
+
   /// Debug/testing hook to toggle [adsEnabled] at runtime.
   void setAdsEnabledForDebug(bool value) {}
 

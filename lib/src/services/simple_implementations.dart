@@ -62,6 +62,34 @@ class SimpleAdConfig extends ChangeNotifier implements IAdConfigProvider {
     notifyListeners();
   }
 
+  Set<int> _adsDisabledBuilds;
+  @override Set<int> get adsDisabledBuilds => _adsDisabledBuilds;
+  set adsDisabledBuilds(Set<int> value) {
+    _adsDisabledBuilds = Set.unmodifiable(value);
+    notifyListeners();
+  }
+
+  int _adsMinBuild;
+  @override int get adsMinBuild => _adsMinBuild;
+  set adsMinBuild(int value) {
+    _adsMinBuild = value;
+    notifyListeners();
+  }
+
+  int _adsMaxBuild;
+  @override int get adsMaxBuild => _adsMaxBuild;
+  set adsMaxBuild(int value) {
+    _adsMaxBuild = value;
+    notifyListeners();
+  }
+
+  int _appBuildNumber;
+  @override int get appBuildNumber => _appBuildNumber;
+  set appBuildNumber(int value) {
+    _appBuildNumber = value;
+    notifyListeners();
+  }
+
   SimpleAdConfig({
     this.bannerAdUnitId,
     this.interstitialAdUnitId,
@@ -77,7 +105,15 @@ class SimpleAdConfig extends ChangeNotifier implements IAdConfigProvider {
     this.rateLimitWindowDuration = const Duration(hours: 1),
     this.cooldownBetweenAdsDuration = const Duration(seconds: 35),
     bool simulateNativeFailure = false,
+    Set<int> adsDisabledBuilds = const {},
+    int adsMinBuild = 0,
+    int adsMaxBuild = 0,
+    int appBuildNumber = 0,
   }) : _adsEnabled = adsEnabled,
+       _adsDisabledBuilds = Set.unmodifiable(adsDisabledBuilds),
+       _adsMinBuild = adsMinBuild,
+       _adsMaxBuild = adsMaxBuild,
+       _appBuildNumber = appBuildNumber,
        _rewardAdFreeDuration = rewardAdFreeDuration,
        _enableRewardedBreak = enableRewardedBreak,
        _usePauseAdsPill = usePauseAdsPill,

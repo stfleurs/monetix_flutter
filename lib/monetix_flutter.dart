@@ -13,6 +13,7 @@ export 'src/services/monetization_gate.dart';
 export 'src/services/monetix_facade.dart';
 export 'src/services/monetix_request_coordinator.dart';
 export 'src/services/diagnostic_ad_analytics.dart';
+export 'src/services/ad_version_rules.dart';
 
 // Widgets
 export 'src/widgets/monetized_native_ad.dart';
