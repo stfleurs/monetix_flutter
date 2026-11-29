@@ -3,6 +3,7 @@
 - **Rewarded Stays Available**: Version rules deliberately do **not** block rewarded ads. A rewarded ad is user-initiated, so it is policy-safe and remains the only way a user on a blocked build can silence ads.
 - **`AdVersionRules`**: new exported, dependency-free helper implementing the build matching (exact list, inclusive `min`/`max`, unknown build `0` never blocked) so a host can evaluate the rules without a gate, or unit-test them.
 - **`SimpleAdConfig`**: constructor parameters and setters for the three rules plus the running build number.
+- **Second emergency stop**: `adsEmergencyKill` + `adsSparedBuilds` stop ads everywhere *except* the listed builds, so a policy or fill problem can be turned off for the installed base while the live release keeps earning. `adsEnabled` stays the unconditional master switch, and rewarded ads remain available under both.
 
 ## 0.2.4
 - **Lifecycle Coordination**: Synchronized `RewardedMonetizationService` with `MonetizationService` initialization to prevent premature ad requests while Mobile Ads SDK and mediation adapters are initializing.

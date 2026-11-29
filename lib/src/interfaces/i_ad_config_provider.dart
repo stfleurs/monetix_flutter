@@ -5,7 +5,7 @@ abstract class IAdConfigProvider extends Listenable {
   String? get interstitialAdUnitId;
   String? get rewardedAdUnitId;
   String? get nativeAdUnitId;
-  
+
   /// Global toggle to enable/disable ads.
   bool get adsEnabled;
 
@@ -23,6 +23,19 @@ abstract class IAdConfigProvider extends Listenable {
   /// The running build number, used against [adsDisabledBuilds],
   /// [adsMinBuild] and [adsMaxBuild]. 0 = unknown, which never matches.
   int get appBuildNumber => 0;
+
+  /// Emergency stop, separate from [adsEnabled].
+  ///
+  /// `true` stops every ad in every build **except** those listed in
+  /// [adsSparedBuilds]. Use it when something is going wrong with ads and the
+  /// newest release must keep earning while everything older goes quiet.
+  bool get adsEmergencyKill => false;
+
+  /// Builds that keep serving ads while [adsEmergencyKill] is on.
+  ///
+  /// Keep this as short as possible - normally just the build that is live
+  /// right now. Empty means the emergency kill stops everything.
+  Set<int> get adsSparedBuilds => const {};
 
   /// Debug/testing hook to toggle [adsEnabled] at runtime.
   void setAdsEnabledForDebug(bool value) {}

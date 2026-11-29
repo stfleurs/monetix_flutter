@@ -88,19 +88,35 @@ class MonetizationGate extends ChangeNotifier {
   bool get isBlockedByBuild =>
       versionRules.blocks(_configProvider.appBuildNumber);
 
+  /// True when the emergency stop is on and this build is not spared.
+  ///
+  /// Separate from [IAdConfigProvider.adsEnabled], which stops everything
+  /// unconditionally: this one exists so a broken ad setup can be turned off
+  /// for the installed base while the current release keeps earning.
+  bool get isEmergencyKilled {
+    if (!_configProvider.adsEmergencyKill) return false;
+    return !_configProvider.adsSparedBuilds.contains(
+      _configProvider.appBuildNumber,
+    );
+  }
+
   /// Evaluates standard banner ad visibility.
   AdDecision evaluateBanner() {
     if (!_configProvider.adsEnabled) {
-      return const AdDecision(allowed: false, reason: AdVisibilityReason.remoteDisabled);
+      return const AdDecision(
+          allowed: false, reason: AdVisibilityReason.remoteDisabled);
     }
-    if (isBlockedByBuild) {
-      return const AdDecision(allowed: false, reason: AdVisibilityReason.remoteDisabled);
+    if (isBlockedByBuild || isEmergencyKilled) {
+      return const AdDecision(
+          allowed: false, reason: AdVisibilityReason.remoteDisabled);
     }
     if (_statusProvider.isPremium) {
-      return const AdDecision(allowed: false, reason: AdVisibilityReason.premium);
+      return const AdDecision(
+          allowed: false, reason: AdVisibilityReason.premium);
     }
     if (_rewardedService.isAdFree) {
-      return const AdDecision(allowed: false, reason: AdVisibilityReason.rewardedPause);
+      return const AdDecision(
+          allowed: false, reason: AdVisibilityReason.rewardedPause);
     }
     return const AdDecision(allowed: true, reason: AdVisibilityReason.allowed);
   }
@@ -122,10 +138,12 @@ class MonetizationGate extends ChangeNotifier {
   /// blocked build can silence ads.
   AdDecision evaluateRewarded() {
     if (!_configProvider.adsEnabled || !_configProvider.enableRewardedBreak) {
-      return const AdDecision(allowed: false, reason: AdVisibilityReason.remoteDisabled);
+      return const AdDecision(
+          allowed: false, reason: AdVisibilityReason.remoteDisabled);
     }
     if (_statusProvider.isPremium) {
-      return const AdDecision(allowed: false, reason: AdVisibilityReason.premium);
+      return const AdDecision(
+          allowed: false, reason: AdVisibilityReason.premium);
     }
     return const AdDecision(allowed: true, reason: AdVisibilityReason.allowed);
   }

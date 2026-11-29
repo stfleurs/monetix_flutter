@@ -57,8 +57,7 @@ class CoordinatorMetrics {
   }
 
   @override
-  String toString() =>
-      'CoordinatorMetrics(attempted: $requestsAttempted, '
+  String toString() => 'CoordinatorMetrics(attempted: $requestsAttempted, '
       'suppressed: $requestsSuppressed, delayed: $requestsDelayed, '
       'executed: $requestsExecuted, drainCycles: $drainCycles, '
       'suppressionRate: ${toMap()['suppressionRate']})';
@@ -97,7 +96,8 @@ class MonetixRequestCoordinator {
   bool canRequestNow(AdRequestType type) {
     final last = _lastRequestTime[type];
     if (last == null) return true;
-    return DateTime.now().difference(last) >= (_minSpacing[type] ?? Duration.zero);
+    return DateTime.now().difference(last) >=
+        (_minSpacing[type] ?? Duration.zero);
   }
 
   /// Enqueue [loadFn] for [type].  The coordinator will invoke it once
@@ -132,7 +132,9 @@ class MonetixRequestCoordinator {
     try {
       // Sort by priority so higher-priority items go first.
       final sorted = _queue.toList()
-        ..sort((a, b) => _priorityOrder.indexOf(a.type).compareTo(_priorityOrder.indexOf(b.type)));
+        ..sort((a, b) => _priorityOrder
+            .indexOf(a.type)
+            .compareTo(_priorityOrder.indexOf(b.type)));
       _queue.clear();
 
       // Deduplicate: only keep the highest-priority entry per type within

@@ -23,7 +23,8 @@ class RewardedMonetizationService extends ChangeNotifier {
 
   Duration get _rewardPerAd => _configProvider.rewardAdFreeDuration;
   Duration get _rateLimitWindow => _configProvider.rateLimitWindowDuration;
-  Duration get _cooldownBetweenAds => _configProvider.cooldownBetweenAdsDuration;
+  Duration get _cooldownBetweenAds =>
+      _configProvider.cooldownBetweenAdsDuration;
   int get _maxAdsPerWindow => _configProvider.maxAdsPerRateLimitWindow;
 
   final IAdConfigProvider _configProvider;
@@ -31,6 +32,7 @@ class RewardedMonetizationService extends ChangeNotifier {
   set monetizationService(MonetizationService? service) {
     _monetizationService = service;
   }
+
   final IAdAnalytics? _analyticsService;
   final IAdStatusProvider? _statusProvider;
   MonetizationGate? gate;
@@ -38,7 +40,7 @@ class RewardedMonetizationService extends ChangeNotifier {
   int _loadAttempts = 0;
   static const int _maxAttempts = 3;
   Timer? _reloadTimer;
-  
+
   RewardedAd? _rewardedAd;
   bool _isLoading = false;
   bool _isShowing = false;
@@ -70,16 +72,17 @@ class RewardedMonetizationService extends ChangeNotifier {
     _configProvider.addListener(_onConfigChanged);
     if (kDebugMode && !Monetix.isInternalConstruction) {
       debugPrint(
-        '⚠️ Warning: Direct construction of RewardedMonetizationService bypasses the Monetix facade. '
-        'Prefer using Monetix.initialize() or Monetix.bootstrap() to ensure proper lifecycle coordination.'
-      );
+          '⚠️ Warning: Direct construction of RewardedMonetizationService bypasses the Monetix facade. '
+          'Prefer using Monetix.initialize() or Monetix.bootstrap() to ensure proper lifecycle coordination.');
     }
   }
 
   void _onConfigChanged() {
     final allowed = gate != null
         ? gate!.evaluateRewarded().allowed
-        : (_configProvider.adsEnabled && _configProvider.enableRewardedBreak && _statusProvider?.isPremium != true);
+        : (_configProvider.adsEnabled &&
+            _configProvider.enableRewardedBreak &&
+            _statusProvider?.isPremium != true);
 
     if (!allowed) {
       if (_rewardedAd != null) {
@@ -130,7 +133,9 @@ class RewardedMonetizationService extends ChangeNotifier {
   bool get canWatchAd {
     final allowed = gate != null
         ? gate!.evaluateRewarded().allowed
-        : (_configProvider.adsEnabled && _configProvider.enableRewardedBreak && _statusProvider?.isPremium != true);
+        : (_configProvider.adsEnabled &&
+            _configProvider.enableRewardedBreak &&
+            _statusProvider?.isPremium != true);
 
     if (!allowed) return false;
 
@@ -156,7 +161,8 @@ class RewardedMonetizationService extends ChangeNotifier {
     if (recent.length >= _maxAdsPerWindow) return RewardBlockReason.rateLimited;
     if (recent.isNotEmpty) {
       final lastWatch = recent.last;
-      if (now - lastWatch < _cooldownBetweenAds.inMilliseconds) return RewardBlockReason.cooldown;
+      if (now - lastWatch < _cooldownBetweenAds.inMilliseconds)
+        return RewardBlockReason.cooldown;
     }
     return null;
   }
@@ -175,7 +181,6 @@ class RewardedMonetizationService extends ChangeNotifier {
       _highWaterMarkMs = prefs.getInt(_prefHwm) ?? 0;
       _cachedExpiryMs = prefs.getInt(_prefExpiry);
       _cachedWatchTimes = _decodeWatchTimes(prefs.getString(_prefWatchTimes));
-      
 
       _scheduleExpiryNotify();
       notifyListeners();
@@ -183,7 +188,8 @@ class RewardedMonetizationService extends ChangeNotifier {
         await loadRewardedAd();
       }
     } catch (e) {
-      debugPrint('⚠️ Monetix: Error during RewardedMonetizationService init (likely unsupported platform): $e');
+      debugPrint(
+          '⚠️ Monetix: Error during RewardedMonetizationService init (likely unsupported platform): $e');
     } finally {
       if (!_initCompleter.isCompleted) _initCompleter.complete();
     }
@@ -192,7 +198,9 @@ class RewardedMonetizationService extends ChangeNotifier {
   Future<void> loadRewardedAd({bool isManual = false}) async {
     final allowed = gate != null
         ? gate!.evaluateRewarded().allowed
-        : (_configProvider.adsEnabled && _configProvider.enableRewardedBreak && _statusProvider?.isPremium != true);
+        : (_configProvider.adsEnabled &&
+            _configProvider.enableRewardedBreak &&
+            _statusProvider?.isPremium != true);
 
     if (!allowed) {
       if (_rewardedAd != null) {
@@ -203,9 +211,11 @@ class RewardedMonetizationService extends ChangeNotifier {
     }
 
     if (_isLoading || _rewardedAd != null) return;
-    
+
     if (isManual) {
-      if (_lastManualLoadTime != null && _nowProvider().difference(_lastManualLoadTime!) < const Duration(seconds: 30)) {
+      if (_lastManualLoadTime != null &&
+          _nowProvider().difference(_lastManualLoadTime!) <
+              const Duration(seconds: 30)) {
         return;
       }
       _lastManualLoadTime = _nowProvider();
@@ -219,7 +229,8 @@ class RewardedMonetizationService extends ChangeNotifier {
     _isLoading = true;
     notifyListeners();
 
-    _monetizationService ??= (Monetix.state != MonetixState.uninitialized ? Monetix.instance : null);
+    _monetizationService ??=
+        (Monetix.state != MonetixState.uninitialized ? Monetix.instance : null);
 
     if (_monetizationService != null) {
       await _monetizationService!.initialized;
@@ -240,7 +251,8 @@ class RewardedMonetizationService extends ChangeNotifier {
       request: const AdRequest(),
       rewardedAdLoadCallback: RewardedAdLoadCallback(
         onAdLoaded: (ad) {
-          _lastLoadDurationMs = _nowProvider().difference(startTime).inMilliseconds;
+          _lastLoadDurationMs =
+              _nowProvider().difference(startTime).inMilliseconds;
           _rewardedAd = ad;
           _isLoading = false;
           _loadAttempts = 0;
@@ -276,7 +288,9 @@ class RewardedMonetizationService extends ChangeNotifier {
   }) async {
     final allowed = gate != null
         ? gate!.evaluateRewarded().allowed
-        : (_configProvider.adsEnabled && _configProvider.enableRewardedBreak && _statusProvider?.isPremium != true);
+        : (_configProvider.adsEnabled &&
+            _configProvider.enableRewardedBreak &&
+            _statusProvider?.isPremium != true);
 
     if (!allowed) {
       onFailed?.call();
@@ -335,7 +349,8 @@ class RewardedMonetizationService extends ChangeNotifier {
       },
     );
 
-    _rewardedAd!.onPaidEvent = (Ad ad, double valueMicros, PrecisionType precision, String currencyCode) {
+    _rewardedAd!.onPaidEvent = (Ad ad, double valueMicros,
+        PrecisionType precision, String currencyCode) {
       _analyticsService?.logAdRevenue(
         value: valueMicros / 1000000.0,
         currency: currencyCode,
@@ -365,9 +380,11 @@ class RewardedMonetizationService extends ChangeNotifier {
 
     final int existingExpiry = _cachedExpiryMs ?? now;
     final int baseMs = existingExpiry > now ? existingExpiry : now;
-    final int maxExpiry = now + (_rewardPerAd.inMilliseconds * _maxAdsPerWindow);
+    final int maxExpiry =
+        now + (_rewardPerAd.inMilliseconds * _maxAdsPerWindow);
     // Explicit int bounds guarantee int.clamp(int, int) → int, not the wider num type.
-    final int newExpiry = (baseMs + _rewardPerAd.inMilliseconds).clamp(0, maxExpiry);
+    final int newExpiry =
+        (baseMs + _rewardPerAd.inMilliseconds).clamp(0, maxExpiry);
 
     final prefs = await SharedPreferences.getInstance();
     await prefs.setInt(_prefExpiry, newExpiry);
@@ -380,7 +397,7 @@ class RewardedMonetizationService extends ChangeNotifier {
   List<int> _cachedWatchTimes = [];
 
   /// Grants a reward manually for testing purposes.
-  /// 
+  ///
   /// This method uses an assert to ensure it is completely compiled out
   /// in release mode, preventing any security exploits.
   void grantRewardForTesting(Duration duration) {
@@ -398,7 +415,7 @@ class RewardedMonetizationService extends ChangeNotifier {
   }
 
   /// Expires the current reward manually for testing purposes.
-  /// 
+  ///
   /// This method uses an assert to ensure it is completely compiled out
   /// in release mode, preventing any security exploits.
   void expireRewardForTesting() {
@@ -436,7 +453,8 @@ class RewardedMonetizationService extends ChangeNotifier {
     final real = _nowProvider().millisecondsSinceEpoch;
     if (real > _highWaterMarkMs) {
       _highWaterMarkMs = real;
-      SharedPreferences.getInstance().then((p) => p.setInt(_prefHwm, _highWaterMarkMs));
+      SharedPreferences.getInstance()
+          .then((p) => p.setInt(_prefHwm, _highWaterMarkMs));
     }
     return real < _highWaterMarkMs ? _highWaterMarkMs : real;
   }

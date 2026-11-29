@@ -29,7 +29,8 @@ void main() {
     });
 
     test('unknown build number is never blocked', () {
-      const rules = AdVersionRules(disabledBuilds: {0}, minBuild: 71, maxBuild: 72);
+      const rules =
+          AdVersionRules(disabledBuilds: {0}, minBuild: 71, maxBuild: 72);
       expect(rules.blocks(0), isFalse);
     });
   });

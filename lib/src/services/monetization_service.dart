@@ -16,12 +16,12 @@ class MonetizationService {
   final IAdAnalytics? _analyticsService;
   RewardedMonetizationService? rewardedAdService;
   MonetizationGate? gate;
-  
+
   InterstitialAd? _interstitialAd;
   bool isInitialized = false;
   final Completer<void> _initCompleter = Completer<void>();
   Future<void> get initialized => _initCompleter.future;
-  
+
   bool _isLoading = false;
   bool _isPremium = false;
   StreamSubscription<bool>? _premiumSubscription;
@@ -46,22 +46,21 @@ class MonetizationService {
     _configProvider.addListener(_onConfigChanged);
     if (kDebugMode && !Monetix.isInternalConstruction) {
       debugPrint(
-        '⚠️ Warning: Direct construction of MonetizationService bypasses the Monetix facade. '
-        'Prefer using Monetix.initialize() or Monetix.bootstrap() to ensure proper lifecycle coordination.'
-      );
+          '⚠️ Warning: Direct construction of MonetizationService bypasses the Monetix facade. '
+          'Prefer using Monetix.initialize() or Monetix.bootstrap() to ensure proper lifecycle coordination.');
     }
   }
 
   bool get isAdFree => _isPremium || (rewardedAdService?.isAdFree ?? false);
   bool shouldShowInterstitial() {
-    return gate != null 
-        ? gate!.evaluateInterstitial().allowed 
+    return gate != null
+        ? gate!.evaluateInterstitial().allowed
         : (_configProvider.adsEnabled && !isAdFree);
   }
 
   void _onConfigChanged() {
-    final allowed = gate != null 
-        ? gate!.evaluateInterstitial().allowed 
+    final allowed = gate != null
+        ? gate!.evaluateInterstitial().allowed
         : (_configProvider.adsEnabled && !isAdFree);
 
     if (!allowed) {
@@ -90,7 +89,8 @@ class MonetizationService {
     if (isInitialized) return;
     if (_initFuture != null) return _initFuture;
 
-    _connectivitySubscription ??= Connectivity().onConnectivityChanged.listen((results) {
+    _connectivitySubscription ??=
+        Connectivity().onConnectivityChanged.listen((results) {
       final isOnline = results.any((r) => r != ConnectivityResult.none);
       if (isOnline && !isInitialized && _initFuture == null) {
         init();
@@ -129,10 +129,12 @@ class MonetizationService {
       final canAds = await ConsentInformation.instance.canRequestAds();
       debugPrint('[MonetizationService] canRequestAds: $canAds');
 
-      final requestConfig = RequestConfiguration(testDeviceIds: _configProvider.testDeviceIds);
+      final requestConfig =
+          RequestConfiguration(testDeviceIds: _configProvider.testDeviceIds);
       await MobileAds.instance.updateRequestConfiguration(requestConfig);
 
-      const initTimeout = kDebugMode ? Duration(seconds: 15) : Duration(seconds: 8);
+      const initTimeout =
+          kDebugMode ? Duration(seconds: 15) : Duration(seconds: 8);
       await MobileAds.instance.initialize().timeout(
         initTimeout,
         onTimeout: () {
@@ -161,9 +163,10 @@ class MonetizationService {
 
   void _listenForPremiumChanges() {
     if (_statusProvider != null && _premiumSubscription == null) {
-      _premiumSubscription = _statusProvider.premiumStatusStream.listen((isPremium) {
+      _premiumSubscription =
+          _statusProvider.premiumStatusStream.listen((isPremium) {
         _isPremium = isPremium;
-        
+
         if (isAdFree) {
           _interstitialReloadTimer?.cancel();
           if (_interstitialAd != null) {
@@ -192,8 +195,8 @@ class MonetizationService {
   Future<void> loadInterstitialAd() async {
     if (!isInitialized || _isLoading) return;
 
-    final allowed = gate != null 
-        ? gate!.evaluateInterstitial().allowed 
+    final allowed = gate != null
+        ? gate!.evaluateInterstitial().allowed
         : (_configProvider.adsEnabled && !isAdFree);
 
     if (!allowed) {
@@ -223,7 +226,8 @@ class MonetizationService {
         adLoadCallback: InterstitialAdLoadCallback(
           onAdLoaded: (InterstitialAd ad) {
             if (_loadStartTime != null) {
-              _lastLoadDurationMs = DateTime.now().difference(_loadStartTime!).inMilliseconds;
+              _lastLoadDurationMs =
+                  DateTime.now().difference(_loadStartTime!).inMilliseconds;
             }
             _interstitialAd = ad;
             _isLoading = false;
@@ -248,7 +252,8 @@ class MonetizationService {
         ),
       );
     } catch (e) {
-      debugPrint('⚠️ Monetix: InterstitialAd not supported on this platform: $e');
+      debugPrint(
+          '⚠️ Monetix: InterstitialAd not supported on this platform: $e');
       _isLoading = false;
     }
   }
@@ -289,7 +294,8 @@ class MonetizationService {
       },
     );
 
-    ad.onPaidEvent = (Ad ad, double valueMicros, PrecisionType precision, String currencyCode) {
+    ad.onPaidEvent = (Ad ad, double valueMicros, PrecisionType precision,
+        String currencyCode) {
       _analyticsService?.logAdRevenue(
         value: valueMicros / 1000000.0,
         currency: currencyCode,
@@ -302,8 +308,8 @@ class MonetizationService {
   }
 
   Future<void> showInterstitialAd({String? screen, String? placement}) async {
-    final allowed = gate != null 
-        ? gate!.evaluateInterstitial().allowed 
+    final allowed = gate != null
+        ? gate!.evaluateInterstitial().allowed
         : (_configProvider.adsEnabled && !isAdFree);
 
     if (!allowed) {

@@ -11,7 +11,7 @@ abstract class IAdStatusProvider extends Listenable {
 
   /// A stream of premium status changes.
   Stream<bool> get premiumStatusStream;
-  
+
   /// A callback to show the monetization/purchase sheet (e.g. when user clicks "Pause Ads").
   void showPurchaseScreen(dynamic context);
 

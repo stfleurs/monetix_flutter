@@ -68,7 +68,8 @@ class Monetix {
   /// (either successfully or with a timeout/failure).
   static Future<void> get ready {
     if (_instance == null) {
-      return Future.error(StateError('Monetix not initialized. Call initialize() or bootstrap() first.'));
+      return Future.error(StateError(
+          'Monetix not initialized. Call initialize() or bootstrap() first.'));
     }
     if (_state == MonetixState.ready || _state == MonetixState.failed) {
       return Future.value();
@@ -79,7 +80,8 @@ class Monetix {
   /// The global [MonetizationService] instance.
   static MonetizationService get instance {
     if (_instance == null) {
-      throw StateError('Monetix not initialized. Call initialize() or bootstrap() first.');
+      throw StateError(
+          'Monetix not initialized. Call initialize() or bootstrap() first.');
     }
     return _instance!;
   }
@@ -87,7 +89,8 @@ class Monetix {
   /// The global [RewardedMonetizationService] instance.
   static RewardedMonetizationService get rewarded {
     if (_rewardedInstance == null) {
-      throw StateError('Monetix not initialized. Call initialize() or bootstrap() first.');
+      throw StateError(
+          'Monetix not initialized. Call initialize() or bootstrap() first.');
     }
     return _rewardedInstance!;
   }
@@ -95,7 +98,8 @@ class Monetix {
   /// The global [MonetizationGate] instance.
   static MonetizationGate get gate {
     if (_gateInstance == null) {
-      throw StateError('Monetix not initialized. Call initialize() or bootstrap() first.');
+      throw StateError(
+          'Monetix not initialized. Call initialize() or bootstrap() first.');
     }
     return _gateInstance!;
   }
@@ -103,7 +107,8 @@ class Monetix {
   /// The global [MonetixRequestCoordinator] instance.
   static MonetixRequestCoordinator get coordinator {
     if (_coordinatorInstance == null) {
-      throw StateError('Monetix not initialized. Call initialize() or bootstrap() first.');
+      throw StateError(
+          'Monetix not initialized. Call initialize() or bootstrap() first.');
     }
     return _coordinatorInstance!;
   }
@@ -111,7 +116,8 @@ class Monetix {
   /// The global [IAdConfigProvider] instance.
   static IAdConfigProvider get config {
     if (_configInstance == null) {
-      throw StateError('Monetix not initialized. Call initialize() or bootstrap() first.');
+      throw StateError(
+          'Monetix not initialized. Call initialize() or bootstrap() first.');
     }
     return _configInstance!;
   }
@@ -119,7 +125,8 @@ class Monetix {
   /// The global [IAdStatusProvider] instance.
   static IAdStatusProvider get status {
     if (_statusInstance == null) {
-      throw StateError('Monetix not initialized. Call initialize() or bootstrap() first.');
+      throw StateError(
+          'Monetix not initialized. Call initialize() or bootstrap() first.');
     }
     return _statusInstance!;
   }
@@ -127,7 +134,8 @@ class Monetix {
   /// The global [IAdAnalytics] instance.
   static IAdAnalytics get analytics {
     if (_analyticsInstance == null) {
-      throw StateError('Monetix not initialized. Call initialize() or bootstrap() first.');
+      throw StateError(
+          'Monetix not initialized. Call initialize() or bootstrap() first.');
     }
     return _analyticsInstance!;
   }
@@ -152,7 +160,8 @@ class Monetix {
   }
 
   /// Safely resolves [IAdStatusProvider] with reactivity if in Provider.
-  static IAdStatusProvider getStatus(BuildContext context, {bool listen = false}) {
+  static IAdStatusProvider getStatus(BuildContext context,
+      {bool listen = false}) {
     try {
       return Provider.of<IAdStatusProvider>(context, listen: listen);
     } catch (_) {
@@ -161,7 +170,8 @@ class Monetix {
   }
 
   /// Safely resolves [IAdConfigProvider] with reactivity if in Provider.
-  static IAdConfigProvider getConfig(BuildContext context, {bool listen = false}) {
+  static IAdConfigProvider getConfig(BuildContext context,
+      {bool listen = false}) {
     try {
       return Provider.of<IAdConfigProvider>(context, listen: listen);
     } catch (_) {
@@ -180,7 +190,8 @@ class Monetix {
   }
 
   /// Safely resolves [RewardedMonetizationService] with reactivity if in Provider.
-  static RewardedMonetizationService getRewarded(BuildContext context, {bool listen = false}) {
+  static RewardedMonetizationService getRewarded(BuildContext context,
+      {bool listen = false}) {
     try {
       return Provider.of<RewardedMonetizationService>(context, listen: listen);
     } catch (_) {
@@ -213,7 +224,8 @@ class Monetix {
     required IAdAnalytics analytics,
     MonetixRequestCoordinator? coordinator,
   }) {
-    if (_state == MonetixState.initializing || _state == MonetixState.ready) return;
+    if (_state == MonetixState.initializing || _state == MonetixState.ready)
+      return;
 
     _instance = service;
     _rewardedInstance = rewarded;
@@ -221,7 +233,8 @@ class Monetix {
     _configInstance = config;
     _statusInstance = status;
     _analyticsInstance = analytics;
-    _coordinatorInstance = coordinator ?? _coordinatorInstance ?? MonetixRequestCoordinator();
+    _coordinatorInstance =
+        coordinator ?? _coordinatorInstance ?? MonetixRequestCoordinator();
 
     _state = MonetixState.bootstrapped;
   }
@@ -243,25 +256,26 @@ class Monetix {
   }) {
     if (_state != MonetixState.uninitialized) return;
 
-    final configProvider = config ?? SimpleAdConfig(
-      bannerAdUnitId: bannerId,
-      interstitialAdUnitId: interstitialId,
-      rewardedAdUnitId: rewardedId,
-      nativeAdUnitId: nativeId,
-      adsEnabled: adsEnabled,
-      enableRewardedBreak: enableRewardedBreak,
-      usePauseAdsPill: usePauseAdsPill,
-      testDeviceIds: testDeviceIds,
-    );
+    final configProvider = config ??
+        SimpleAdConfig(
+          bannerAdUnitId: bannerId,
+          interstitialAdUnitId: interstitialId,
+          rewardedAdUnitId: rewardedId,
+          nativeAdUnitId: nativeId,
+          adsEnabled: adsEnabled,
+          enableRewardedBreak: enableRewardedBreak,
+          usePauseAdsPill: usePauseAdsPill,
+          testDeviceIds: testDeviceIds,
+        );
 
     IAdAnalytics analyticsService = analytics ?? ConsoleAdAnalytics();
-    
+
     // Automatically wrap analytics for diagnostics in debug mode
     assert(() {
       analyticsService = DiagnosticAdAnalytics(analyticsService);
       return true;
     }());
-    
+
     final statusProvider = status ?? BasicAdStatus();
 
     _configInstance = configProvider;

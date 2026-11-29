@@ -115,8 +115,55 @@ void main() {
       gate.dispose();
     });
 
+    test('emergency kill stops ads on every unspared build', () {
+      final gate = buildGate(SimpleAdConfig(
+        adsEmergencyKill: true,
+        adsSparedBuilds: const {72},
+        appBuildNumber: 70,
+      ));
+      expect(gate.evaluateBanner().allowed, isFalse);
+      expect(gate.evaluateInterstitial().allowed, isFalse);
+      gate.dispose();
+    });
+
+    test('emergency kill spares the listed live build', () {
+      final gate = buildGate(SimpleAdConfig(
+        adsEmergencyKill: true,
+        adsSparedBuilds: const {72},
+        appBuildNumber: 72,
+      ));
+      expect(gate.evaluateBanner().allowed, isTrue);
+      expect(gate.evaluateNative().allowed, isTrue);
+      gate.dispose();
+    });
+
+    test('empty spared set means the emergency kill stops everything', () {
+      final gate = buildGate(SimpleAdConfig(
+        adsEmergencyKill: true,
+        appBuildNumber: 72,
+      ));
+      expect(gate.evaluateBanner().allowed, isFalse);
+      gate.dispose();
+    });
+
+    test('emergency kill keeps rewarded ads available', () {
+      final gate = buildGate(SimpleAdConfig(
+        adsEmergencyKill: true,
+        appBuildNumber: 70,
+      ));
+      expect(gate.evaluateRewarded().allowed, isTrue);
+      gate.dispose();
+    });
+
+    test('emergency kill off leaves ads untouched', () {
+      final gate = buildGate(SimpleAdConfig(appBuildNumber: 70));
+      expect(gate.evaluateBanner().allowed, isTrue);
+      gate.dispose();
+    });
+
     test('global adsEnabled=false wins even on an allowed build', () {
-      final gate = buildGate(SimpleAdConfig(adsEnabled: false, appBuildNumber: 71));
+      final gate =
+          buildGate(SimpleAdConfig(adsEnabled: false, appBuildNumber: 71));
       expect(gate.evaluateBanner().allowed, isFalse);
       gate.dispose();
     });
