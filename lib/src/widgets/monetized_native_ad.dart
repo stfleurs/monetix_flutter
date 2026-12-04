@@ -88,7 +88,10 @@ class MonetizedNativeAdState extends State<MonetizedNativeAd>
     _autoRefreshTimer = Timer(interval, () {
       if (!isSafe) return;
       final decision = _currentGate?.evaluateNative();
-      if (decision?.allowed == true && configProvider.adsEnabled && !_isLoading && !_isBannerLoading) {
+      if (decision?.allowed == true &&
+          configProvider.adsEnabled &&
+          !_isLoading &&
+          !_isBannerLoading) {
         _disposeAds();
         _loadNativeAd();
       }
@@ -106,7 +109,8 @@ class MonetizedNativeAdState extends State<MonetizedNativeAd>
     try {
       final width = MediaQuery.of(context).size.width.truncate();
       // ignore: deprecated_member_use
-      final size = await AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(width);
+      final size =
+          await AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(width);
       if (isSafe && size != null) {
         setState(() => _adaptiveSize = size);
       }
@@ -126,7 +130,8 @@ class MonetizedNativeAdState extends State<MonetizedNativeAd>
     if (_currentStatusProvider != statusProvider) {
       _premiumSubscription?.cancel();
       _currentStatusProvider = statusProvider;
-      _premiumSubscription = _currentStatusProvider!.premiumStatusStream.listen((_) {
+      _premiumSubscription =
+          _currentStatusProvider!.premiumStatusStream.listen((_) {
         if (mounted) setState(() {});
       });
     }
@@ -600,7 +605,10 @@ class MonetizedNativeAdState extends State<MonetizedNativeAd>
     final showBanner = _bannerLoaded &&
         _fallbackBannerAd != null &&
         (simulateFailure || _nativeFailed);
-    final hasFailedCompletely = _nativeFailed && !_bannerLoaded && !_isBannerLoading && (_bannerRetryCount >= _maxBannerRetries);
+    final hasFailedCompletely = _nativeFailed &&
+        !_bannerLoaded &&
+        !_isBannerLoading &&
+        (_bannerRetryCount >= _maxBannerRetries);
 
     if (hasFailedCompletely) {
       return const SizedBox.shrink();

@@ -85,8 +85,7 @@ class _MonetixDebugPanelState extends State<MonetixDebugPanel> {
       backgroundColor: _colors.surface,
       appBar: AppBar(
         title: const Text('Monetization Diagnostics',
-            style: TextStyle(
-                fontSize: 18, fontWeight: FontWeight.bold)),
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
         centerTitle: true,
         actions: [
           IconButton(
@@ -207,7 +206,9 @@ class _MonetixDebugPanelState extends State<MonetixDebugPanel> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(title,
-              style: TextStyle(color: _colors.onSurface.withValues(alpha: 0.7), fontSize: 13)),
+              style: TextStyle(
+                  color: _colors.onSurface.withValues(alpha: 0.7),
+                  fontSize: 13)),
           const SizedBox(height: 6),
           Row(
             children: [
@@ -256,7 +257,9 @@ class _MonetixDebugPanelState extends State<MonetixDebugPanel> {
                 child: Divider(color: _colors.outlineVariant, height: 1),
               ),
               Text('Active Suppression Reasons:',
-                  style: TextStyle(color: _colors.onSurface.withValues(alpha: 0.7), fontSize: 13)),
+                  style: TextStyle(
+                      color: _colors.onSurface.withValues(alpha: 0.7),
+                      fontSize: 13)),
               const SizedBox(height: 8),
               if (reasons.isEmpty)
                 Text('NONE',
@@ -273,8 +276,8 @@ class _MonetixDebugPanelState extends State<MonetixDebugPanel> {
                               horizontal: 8, vertical: 4),
                           decoration: BoxDecoration(
                             color: Colors.red.withValues(alpha: 0.1),
-                            border:
-                                Border.all(color: Colors.red.withValues(alpha: 0.3)),
+                            border: Border.all(
+                                color: Colors.red.withValues(alpha: 0.3)),
                             borderRadius: BorderRadius.circular(4),
                           ),
                           child: Text(r,
@@ -296,14 +299,14 @@ class _MonetixDebugPanelState extends State<MonetixDebugPanel> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(label,
-            style: TextStyle(color: _colors.onSurface, fontSize: 14)),
+        Text(label, style: TextStyle(color: _colors.onSurface, fontSize: 14)),
         Row(
           children: [
             Icon(active ? Icons.circle : Icons.circle_outlined,
                 size: 12,
-                color:
-                    active ? Colors.orange : _colors.onSurface.withValues(alpha: 0.3)),
+                color: active
+                    ? Colors.orange
+                    : _colors.onSurface.withValues(alpha: 0.3)),
             const SizedBox(width: 6),
             Text(active ? 'ACTIVE' : 'INACTIVE',
                 style: TextStyle(
@@ -472,8 +475,7 @@ class _MonetixDebugPanelState extends State<MonetixDebugPanel> {
                                 fontSize: 14,
                                 fontWeight: FontWeight.w600)),
                         const SizedBox(height: 2),
-                        Text(
-                            'Show pill instead of ⓧ in the ad header',
+                        Text('Show pill instead of ⓧ in the ad header',
                             style: TextStyle(
                                 color: _colors.onSurface.withValues(alpha: 0.5),
                                 fontSize: 12)),

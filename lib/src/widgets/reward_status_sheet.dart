@@ -66,7 +66,7 @@ class _RewardStatusSheetState extends State<RewardStatusSheet> {
     final theme = Theme.of(context);
     final rewardedAd = _currentRewarded!;
     final statusProvider = _currentStatus!;
-    
+
     final canWatch = rewardedAd.canWatchAd;
     final blockReason = rewardedAd.blockReason;
     final isActive = rewardedAd.isAdFree;
@@ -175,8 +175,7 @@ class _RewardStatusSheetState extends State<RewardStatusSheet> {
                               width: 18,
                               height: 18,
                               child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: Colors.white))
+                                  strokeWidth: 2, color: Colors.white))
                           : Icon(
                               rewardedAd.isAdReady
                                   ? Icons.play_circle_outline_rounded
@@ -198,7 +197,8 @@ class _RewardStatusSheetState extends State<RewardStatusSheet> {
                     Text(
                       _getBlockReasonText(rewardedAd, statusProvider),
                       style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
+                        color:
+                            theme.colorScheme.onSurface.withValues(alpha: 0.5),
                       ),
                     ),
                   ],
@@ -288,8 +288,8 @@ class _RewardStatusSheetState extends State<RewardStatusSheet> {
     );
   }
 
-  Future<void> _watchAd(
-      BuildContext context, RewardedMonetizationService rewardedAdService) async {
+  Future<void> _watchAd(BuildContext context,
+      RewardedMonetizationService rewardedAdService) async {
     await rewardedAdService.showRewardedAd(
       onRewarded: () {
         if (!context.mounted) return;
@@ -301,7 +301,8 @@ class _RewardStatusSheetState extends State<RewardStatusSheet> {
     );
   }
 
-  String _getBlockReasonText(RewardedMonetizationService service, IAdStatusProvider provider) {
+  String _getBlockReasonText(
+      RewardedMonetizationService service, IAdStatusProvider provider) {
     final reason = service.blockReason;
     if (reason == null) return '';
     switch (reason) {

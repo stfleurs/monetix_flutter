@@ -46,7 +46,8 @@ class MonetizedBannerAdState extends State<MonetizedBannerAd>
     if (_currentStatusProvider != statusProvider) {
       _premiumSubscription?.cancel();
       _currentStatusProvider = statusProvider;
-      _premiumSubscription = _currentStatusProvider!.premiumStatusStream.listen((_) {
+      _premiumSubscription =
+          _currentStatusProvider!.premiumStatusStream.listen((_) {
         if (mounted) setState(() {});
       });
     }
@@ -74,7 +75,8 @@ class MonetizedBannerAdState extends State<MonetizedBannerAd>
     final decision = _currentGate!.evaluateBanner();
 
     if (!decision.allowed) {
-      debugPrint('🛡️ [Monetix] Banner ad hidden on screen "${widget.screen}" (placement: "${widget.placement}") due to reason: ${decision.reason}');
+      debugPrint(
+          '🛡️ [Monetix] Banner ad hidden on screen "${widget.screen}" (placement: "${widget.placement}") due to reason: ${decision.reason}');
     }
 
     if (decision.allowed && !_adLoaded && !_isLoading) {
@@ -241,12 +243,11 @@ class MonetizedBannerAdState extends State<MonetizedBannerAd>
                                 padding: const EdgeInsets.symmetric(
                                     horizontal: 12, vertical: 4),
                                 decoration: BoxDecoration(
-                                  color:
-                                      colors.primary.withValues(alpha: 0.1),
+                                  color: colors.primary.withValues(alpha: 0.1),
                                   borderRadius: BorderRadius.circular(20),
                                   border: Border.all(
-                                    color: colors.primary
-                                        .withValues(alpha: 0.3),
+                                    color:
+                                        colors.primary.withValues(alpha: 0.3),
                                     width: 0.8,
                                   ),
                                 ),
@@ -285,8 +286,8 @@ class MonetizedBannerAdState extends State<MonetizedBannerAd>
                                 child: Icon(
                                   Icons.close,
                                   size: 13,
-                                  color: colors.onSurface
-                                      .withValues(alpha: 0.4),
+                                  color:
+                                      colors.onSurface.withValues(alpha: 0.4),
                                 ),
                               ),
                             ),
@@ -315,5 +316,4 @@ class MonetizedBannerAdState extends State<MonetizedBannerAd>
       return const SizedBox.shrink();
     }
   }
-
 }
